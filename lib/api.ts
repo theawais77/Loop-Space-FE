@@ -136,4 +136,88 @@ export const authApi = {
       }),
     });
   },
+
+  async forgotPassword(email: string) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new ApiRequestError(
+          data.message || "Failed to send OTP",
+          response.status
+        );
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof ApiRequestError) {
+        throw error;
+      }
+      throw new ApiRequestError("Network error. Please check your connection.");
+    }
+  },
+
+  async verifyOtp(email: string, otp: string) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/verify-otp`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, otp }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new ApiRequestError(
+          data.message || "Invalid or expired OTP",
+          response.status
+        );
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof ApiRequestError) {
+        throw error;
+      }
+      throw new ApiRequestError("Network error. Please check your connection.");
+    }
+  },
+
+  async resetPassword(email: string, otp: string, newPassword: string) {
+    try {
+      const response = await fetch(`${API_BASE_URL}/auth/reset-password`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ email, otp, newPassword }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new ApiRequestError(
+          data.message || "Failed to reset password",
+          response.status
+        );
+      }
+
+      return data;
+    } catch (error) {
+      if (error instanceof ApiRequestError) {
+        throw error;
+      }
+      throw new ApiRequestError("Network error. Please check your connection.");
+    }
+  },
 };
