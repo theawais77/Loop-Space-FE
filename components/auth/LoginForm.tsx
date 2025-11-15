@@ -62,8 +62,8 @@ export default function LoginForm() {
           userEmail: response.data.userEmail,
         });
 
-        // Redirect to home
-        router.push("/");
+        // Redirect to dashboard
+        router.push("/channels/me");
       } else {
         setErrors({ general: "Login failed. Please try again." });
       }
@@ -71,7 +71,9 @@ export default function LoginForm() {
       if (error instanceof ApiRequestError) {
         setErrors({ general: error.message });
       } else {
-        setErrors({ general: "An unexpected error occurred. Please try again." });
+        setErrors({
+          general: "An unexpected error occurred. Please try again.",
+        });
       }
     } finally {
       setIsLoading(false);
@@ -98,7 +100,10 @@ export default function LoginForm() {
 
       {/* Email Field */}
       <div className="space-y-2">
-        <label htmlFor="userEmail" className="block text-sm font-medium text-gray-300">
+        <label
+          htmlFor="userEmail"
+          className="block text-sm font-medium text-gray-300"
+        >
           Email Address
         </label>
         <div className="relative">
@@ -130,7 +135,10 @@ export default function LoginForm() {
       {/* Password Field */}
       <div className="space-y-2">
         <div className="flex items-center justify-between">
-          <label htmlFor="password" className="block text-sm font-medium text-gray-300">
+          <label
+            htmlFor="password"
+            className="block text-sm font-medium text-gray-300"
+          >
             Password
           </label>
           <a
