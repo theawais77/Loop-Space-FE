@@ -11,8 +11,8 @@ import ActiveNowPanel from "@/components/sidebar/ActiveNowPanel";
 import DMConversationView from "@/components/sidebar/DMConversationView";
 import FriendsNavigation from "@/components/sidebar/FriendsNavigation";
 import OnlineFriendsList from "@/components/sidebar/OnlineFriendsList";
+import MyAccountModal from "@/components/settings/MyAccountModal";
 
-// Mock data - Replace with real API calls
 const mockServers = [
   { id: 1, name: "My Server", icon: "🎮", color: "bg-blue-500" },
   { id: 2, name: "Friends", icon: "👥", color: "bg-purple-500" },
@@ -99,9 +99,13 @@ export default function DashboardPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [isDeafened, setIsDeafened] = useState(false);
   const [showAddFriend, setShowAddFriend] = useState(false);
+  const [showAccountModal, setShowAccountModal] = useState(false);
+  
   const [userData, setUserData] = useState<{
     username: string;
     discriminator: string;
+    email: string;
+    phoneNumber?: string;
     status: "online" | "idle" | "dnd" | "offline";
   } | null>(null);
 
@@ -118,6 +122,8 @@ export default function DashboardPage() {
       setUserData({
         username: user.name || "User",
         discriminator: "0001",
+        email: user.email || "user@example.com",
+        phoneNumber: user.phone || undefined,
         status: "online",
       });
     }
@@ -133,6 +139,33 @@ export default function DashboardPage() {
     console.log("Adding friend:", username);
     // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
+  };
+
+  const handleUpdateProfile = async (updates: Partial<typeof userData>) => {
+    try {
+      // Replace with your actual API endpoint
+      const response = await fetch("/api/user/update", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(updates),
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to update profile");
+      }
+
+      // Update local state
+      setUserData((prev) => (prev ? { ...prev, ...updates } : prev));
+    } catch (error) {
+      throw error;
+    }
+  };
+
+  const handleLogout = () => {
+    authUtils.logout();
+    router.push("/auth/login");
   };
 
   if (!userData) {
@@ -172,7 +205,7 @@ export default function DashboardPage() {
         onAddDMClick={() => console.log("Add DM clicked")}
         onMuteToggle={() => setIsMuted(!isMuted)}
         onDeafenToggle={() => setIsDeafened(!isDeafened)}
-        onSettingsClick={() => console.log("Settings clicked")}
+        onSettingsClick={() => setShowAccountModal(true)}
         onUserClick={() => console.log("User clicked")}
       />
 
@@ -217,6 +250,21 @@ export default function DashboardPage() {
         isOpen={showAddFriend}
         onClose={() => setShowAddFriend(false)}
         onAddFriend={handleAddFriend}
+      />
+
+      {/* My Account Modal */}
+      <MyAccountModal
+        isOpen={showAccountModal}
+        onClose={() => setShowAccountModal(false)}
+        user={{
+          displayName: userData.username,
+          username: userData.username,
+          email: userData.email,
+          phoneNumber: userData.phoneNumber,
+          status: userData.status,
+        }}
+        onUpdateProfile={handleUpdateProfile}
+        onLogout={handleLogout}
       />
     </div>
   );
