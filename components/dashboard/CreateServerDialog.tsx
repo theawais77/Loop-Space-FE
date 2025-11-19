@@ -1,7 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -10,9 +15,14 @@ import { X, Upload, Plus } from "lucide-react";
 interface CreateServerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onBack?: () => void; // Add this prop
 }
 
-export function CreateServerDialog({ open, onOpenChange }: CreateServerDialogProps) {
+export function CreateServerDialog({
+  open,
+  onOpenChange,
+  onBack,
+}: CreateServerDialogProps) {
   const [serverName, setServerName] = useState("");
   const [serverIcon, setServerIcon] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -29,18 +39,21 @@ export function CreateServerDialog({ open, onOpenChange }: CreateServerDialogPro
       reader.readAsDataURL(file);
     }
   };
+  const handleBack = () => {
+    if (onBack) {
+      onBack(); // Go back to previous step
+    } else {
+      onOpenChange(false); // Close if no back handler
+    }
+    setServerName("");
+    setServerIcon(null);
+  };
 
   const handleCreate = () => {
     // Handle server creation logic here
     console.log("Creating server:", { serverName, serverIcon });
     onOpenChange(false);
     // Reset form
-    setServerName("");
-    setServerIcon(null);
-  };
-
-  const handleBack = () => {
-    onOpenChange(false);
     setServerName("");
     setServerIcon(null);
   };
@@ -59,14 +72,15 @@ export function CreateServerDialog({ open, onOpenChange }: CreateServerDialogPro
 
         <div className="p-6">
           {/* Header */}
-          <DialogHeader className="text-center mb-6">
-            <DialogTitle className="text-2xl font-bold text-white text-center">
+          <div className="text-center mb-6">
+            <DialogTitle className="text-2xl font-bold text-white mb-2">
               Customize Your Server
             </DialogTitle>
-            <p className="text-[#b5bac1] text-sm mt-2">
-              Give your new server a personality with a name and an icon. You can always change it later.
+            <p className="text-[#b5bac1] text-sm">
+              Give your new server a personality with a name and an icon. You
+              can always change it later.
             </p>
-          </DialogHeader>
+          </div>
 
           {/* Upload Icon Section */}
           <div className="flex justify-center mb-6">
@@ -117,8 +131,8 @@ export function CreateServerDialog({ open, onOpenChange }: CreateServerDialogPro
 
           {/* Server Name Input */}
           <div className="space-y-2 mb-6">
-            <Label 
-              htmlFor="server-name" 
+            <Label
+              htmlFor="server-name"
               className="text-xs font-bold uppercase text-[#b5bac1]"
             >
               Server Name <span className="text-red-500">*</span>

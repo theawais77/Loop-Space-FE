@@ -2,7 +2,9 @@
 
 import React, { useState } from "react";
 import { Home, Plus, Search } from "lucide-react";
-import { CreateServerDialog } from "./CreateServerDialog";
+import { CreateServerInitialDialog } from "../dashboard/CreateServerInitialDialog";
+import { ServerTypeDialog } from "../dashboard/ServerTypeDialog";
+import { CreateServerDialog } from "../dashboard/CreateServerDialog";
 
 interface Server {
   id: number;
@@ -19,6 +21,8 @@ interface ServerSidebarProps {
   onExploreClick?: () => void;
 }
 
+type DialogStep = "initial" | "type" | "customize" | null;
+
 export default function ServerSidebar({
   servers = [],
   onHomeClick,
@@ -26,11 +30,51 @@ export default function ServerSidebar({
   onAddServerClick,
   onExploreClick,
 }: ServerSidebarProps) {
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [currentStep, setCurrentStep] = useState<DialogStep>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
 
   const handleAddServerClick = () => {
-    setIsCreateDialogOpen(true);
+    setCurrentStep("initial");
     onAddServerClick?.();
+  };
+
+  const handleCreateMyOwn = () => {
+    setSelectedTemplate(null);
+    setCurrentStep("type");
+  };
+
+  const handleSelectTemplate = (template: string) => {
+    setSelectedTemplate(template);
+    setCurrentStep("type");
+  };
+
+  const handleSelectType = (type: "community" | "friends") => {
+    console.log("Server type:", type);
+    setCurrentStep("customize");
+  };
+
+  const handleSkipType = () => {
+    setCurrentStep("customize");
+  };
+
+  const handleBackToInitial = () => {
+    setCurrentStep("initial");
+    setSelectedTemplate(null);
+  };
+
+  const handleBackToType = () => {
+    setCurrentStep("type");
+  };
+
+  const handleCloseAll = () => {
+    setCurrentStep(null);
+    setSelectedTemplate(null);
+  };
+
+  const handleJoinServer = () => {
+    console.log("Join server clicked");
+    handleCloseAll();
+    // Add your join server logic here
   };
 
   return (
@@ -59,7 +103,7 @@ export default function ServerSidebar({
           </button>
         ))}
 
-        {/* Add Server - This button now opens the dialog */}
+        {/* Add Server */}
         <button
           onClick={handleAddServerClick}
           className="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-green-600 flex items-center justify-center hover:rounded-xl transition-all transform hover:scale-110"
@@ -78,10 +122,29 @@ export default function ServerSidebar({
         </button>
       </div>
 
-      {/* Create Server Dialog */}
+      {/* Step 1: Initial Dialog */}
+      <CreateServerInitialDialog
+        open={currentStep === "initial"}
+        onOpenChange={(open) => !open && handleCloseAll()}
+        onCreateMyOwn={handleCreateMyOwn}
+        onSelectTemplate={handleSelectTemplate}
+        onJoinServer={handleJoinServer}
+      />
+
+      {/* Step 2: Server Type Dialog */}
+      <ServerTypeDialog
+        open={currentStep === "type"}
+        onOpenChange={(open) => !open && handleCloseAll()}
+        onBack={handleBackToInitial}
+        onSelectType={handleSelectType}
+        onSkip={handleSkipType}
+      />
+
+      {/* Step 3: Customize Server Dialog */}
       <CreateServerDialog
-        open={isCreateDialogOpen}
-        onOpenChange={setIsCreateDialogOpen}
+        open={currentStep === "customize"}
+        onOpenChange={(open) => !open && handleCloseAll()}
+        onBack={handleBackToType}
       />
     </>
   );
