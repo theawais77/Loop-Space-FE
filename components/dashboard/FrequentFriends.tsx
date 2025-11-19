@@ -5,8 +5,8 @@ import React from "react";
 interface Friend {
   id: number;
   name: string;
-  status: "online" | "idle" | "dnd" | "offline";
   avatar: string;
+  status: "online" | "idle" | "dnd" | "offline";
 }
 
 interface FrequentFriendsProps {
@@ -17,15 +17,15 @@ interface FrequentFriendsProps {
 const getStatusColor = (status: Friend["status"]) => {
   switch (status) {
     case "online":
-      return "bg-green-500";
+      return "bg-[#23a559]";
     case "idle":
-      return "bg-yellow-500";
+      return "bg-[#f0b232]";
     case "dnd":
-      return "bg-red-500";
+      return "bg-[#f23f43]";
     case "offline":
-      return "bg-gray-500";
+      return "bg-[#80848e]";
     default:
-      return "bg-gray-500";
+      return "bg-[#80848e]";
   }
 };
 
@@ -33,28 +33,40 @@ export default function FrequentFriends({
   friends,
   onFriendClick,
 }: FrequentFriendsProps) {
+  if (friends.length === 0) return null;
+
   return (
-    <div className="px-2 py-2">
-      <div className="text-xs text-gray-400 font-semibold mb-2 flex items-center">
-        Frequent Friends
-        <span className="ml-1 w-4 h-4 bg-slate-700 rounded-full flex items-center justify-center text-[10px]">
-          ?
+    <div className="px-2 py-2 border-b border-[#1e1f22]">
+      <div className="flex items-center gap-1 px-2 mb-2">
+        <span className="text-[11px] text-[#949ba4] font-semibold uppercase tracking-wide">
+          Frequent Friends
         </span>
+        <button className="w-4 h-4 rounded-full bg-[#35373c] hover:bg-[#404249] flex items-center justify-center transition-colors">
+          <span className="text-[10px] text-[#949ba4]">?</span>
+        </button>
       </div>
-      <div className="flex space-x-1">
-        {friends.slice(0, 4).map((friend) => (
+      
+      <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-none px-2">
+        {friends.map((friend) => (
           <button
             key={friend.id}
             onClick={() => onFriendClick?.(friend.id)}
-            className="relative w-10 h-10 rounded-full bg-slate-700 hover:bg-slate-600 flex items-center justify-center text-xl transition-colors"
+            className="flex flex-col items-center gap-1 min-w-[48px] group"
             title={friend.name}
           >
-            {friend.avatar}
-            <span
-              className={`absolute bottom-0 right-0 w-3 h-3 ${getStatusColor(
-                friend.status
-              )} border-2 border-slate-800 rounded-full`}
-            />
+            <div className="relative">
+              <div className="w-12 h-12 rounded-full bg-[#5865f2] flex items-center justify-center text-lg ring-2 ring-[#2b2d31] group-hover:ring-[#404249] transition-all">
+                {friend.avatar}
+              </div>
+              <div
+                className={`absolute bottom-0 right-0 w-[14px] h-[14px] ${getStatusColor(
+                  friend.status
+                )} border-[3px] border-[#2b2d31] rounded-full`}
+              />
+            </div>
+            <span className="text-[10px] text-[#949ba4] group-hover:text-[#dbdee1] transition-colors max-w-[48px] truncate text-center leading-tight">
+              {friend.name}
+            </span>
           </button>
         ))}
       </div>

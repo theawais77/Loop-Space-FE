@@ -15,17 +15,19 @@ export default function QuestsSection({
     <div className="px-2 py-1">
       <button
         onClick={onClick}
-        className="w-full flex items-center justify-between px-2 py-2 hover:bg-slate-700 rounded text-sm transition-colors"
+        className="w-full flex items-center justify-between px-2 py-1.5 hover:bg-[#404249] rounded text-sm transition-colors group"
       >
-        <div className="flex items-center space-x-2">
-          <div className="w-5 h-5 bg-gradient-to-br from-blue-500 to-purple-600 rounded flex items-center justify-center">
-            <span className="text-xs">✦</span>
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-gradient-to-br from-[#5865f2] to-[#7289da] rounded-lg flex items-center justify-center flex-shrink-0">
+            <svg width="18" height="18" viewBox="0 0 24 24" className="fill-white">
+              <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+            </svg>
           </div>
-          <span>Quests</span>
+          <span className="font-medium text-[#f2f3f5]">Quests</span>
         </div>
         {hasNew && (
-          <span className="px-1.5 py-0.5 bg-blue-500 text-xs rounded font-semibold">
-            NEW
+          <span className="px-2 py-0.5 bg-[#5865f2] text-white text-[11px] rounded font-bold uppercase tracking-wider">
+            New
           </span>
         )}
       </button>

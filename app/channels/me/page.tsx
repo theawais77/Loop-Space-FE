@@ -143,81 +143,81 @@ export default function DashboardPage() {
     );
   }
 
-  return (
-    <div className="flex h-screen bg-slate-900 text-white overflow-hidden">
-      {/* Server Sidebar */}
-      <ServerSidebar
-        servers={mockServers}
-        onHomeClick={() => {
-          setSelectedDM(null);
-          setActiveTab("online");
-        }}
-        onServerClick={(serverId) => console.log("Server clicked:", serverId)}
-        onAddServerClick={() => console.log("Add server")}
-        onExploreClick={() => console.log("Explore servers")}
+ return (
+  <div className="flex h-screen bg-[#313338] text-white overflow-hidden">
+    {/* Server Sidebar */}
+    <ServerSidebar
+      servers={mockServers}
+      onHomeClick={() => {
+        setSelectedDM(null);
+        setActiveTab("online");
+      }}
+      onServerClick={(serverId) => console.log("Server clicked:", serverId)}
+      onAddServerClick={() => console.log("Add server")}
+      onExploreClick={() => console.log("Explore servers")}
+    />
+
+    {/* Left Sidebar Panel */}
+    <LeftSidebarPanel
+      frequentFriends={mockFrequentFriends}
+      directMessages={mockDirectMessages}
+      user={userData}
+      selectedDMId={selectedDM?.id}
+      isMuted={isMuted}
+      isDeafened={isDeafened}
+      onSearchClick={() => console.log("Search clicked")}
+      onQuestsClick={() => console.log("Quests clicked")}
+      onFriendClick={(friendId) => console.log("Friend clicked:", friendId)}
+      onDMClick={handleDMClick}
+      onAddDMClick={() => console.log("Add DM clicked")}
+      onMuteToggle={() => setIsMuted(!isMuted)}
+      onDeafenToggle={() => setIsDeafened(!isDeafened)}
+      onSettingsClick={() => console.log("Settings clicked")}
+      onUserClick={() => console.log("User clicked")}
+    />
+
+    {/* Main Content Area */}
+    <div className="flex-1 flex flex-col bg-[#313338]">
+      {/* Friends Navigation */}
+      <FriendsNavigation
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        onAddFriendClick={() => setShowAddFriend(true)}
       />
 
-      {/* Left Sidebar Panel */}
-      <LeftSidebarPanel
-        frequentFriends={mockFrequentFriends}
-        directMessages={mockDirectMessages}
-        user={userData}
-        selectedDMId={selectedDM?.id}
-        isMuted={isMuted}
-        isDeafened={isDeafened}
-        onSearchClick={() => console.log("Search clicked")}
-        onQuestsClick={() => console.log("Quests clicked")}
-        onFriendClick={(friendId) => console.log("Friend clicked:", friendId)}
-        onDMClick={handleDMClick}
-        onAddDMClick={() => console.log("Add DM clicked")}
-        onMuteToggle={() => setIsMuted(!isMuted)}
-        onDeafenToggle={() => setIsDeafened(!isDeafened)}
-        onSettingsClick={() => console.log("Settings clicked")}
-        onUserClick={() => console.log("User clicked")}
-      />
-
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col">
-        {/* Friends Navigation */}
-        <FriendsNavigation
-          activeTab={activeTab}
-          onTabChange={setActiveTab}
-          onAddFriendClick={() => setShowAddFriend(true)}
-        />
-
-        {/* Main Content */}
-        <div className="flex-1 overflow-y-auto">
-          {selectedDM ? (
-            <DMConversationView
-              friendName={selectedDM.name}
-              friendAvatar={selectedDM.avatar}
-            />
-          ) : activeTab === "online" ? (
-            <OnlineFriendsList
-              friends={mockOnlineFriends}
-              onMessageClick={(friendId) => console.log("Message:", friendId)}
-              onCallClick={(friendId) => console.log("Call:", friendId)}
-              onVideoClick={(friendId) => console.log("Video:", friendId)}
-            />
-          ) : (
-            <div className="flex items-center justify-center h-full">
-              <div className="text-center text-gray-400">
-                <p>No content for {activeTab} tab yet</p>
-              </div>
+      {/* Main Content */}
+      <div className="flex-1 overflow-y-auto">
+        {selectedDM ? (
+          <DMConversationView
+            friendName={selectedDM.name}
+            friendAvatar={selectedDM.avatar}
+          />
+        ) : activeTab === "online" ? (
+          <OnlineFriendsList
+            friends={mockOnlineFriends}
+            onMessageClick={(friendId) => console.log("Message:", friendId)}
+            onCallClick={(friendId) => console.log("Call:", friendId)}
+            onVideoClick={(friendId) => console.log("Video:", friendId)}
+          />
+        ) : (
+          <div className="flex items-center justify-center h-full">
+            <div className="text-center text-[#b5bac1]">
+              <p>No content for {activeTab} tab yet</p>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
-
-      {/* Active Now Panel */}
-      <ActiveNowPanel activeFriends={[]} />
-
-      {/* Add Friend Modal */}
-      <AddFriendModal
-        isOpen={showAddFriend}
-        onClose={() => setShowAddFriend(false)}
-        onAddFriend={handleAddFriend}
-      />
     </div>
-  );
+
+    {/* Active Now Panel */}
+    <ActiveNowPanel activeFriends={[]} />
+
+    {/* Add Friend Modal */}
+    <AddFriendModal
+      isOpen={showAddFriend}
+      onClose={() => setShowAddFriend(false)}
+      onAddFriend={handleAddFriend}
+    />
+  </div>
+);
 }

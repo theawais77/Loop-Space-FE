@@ -17,26 +17,26 @@ interface Friend {
 interface DirectMessage {
   id: number;
   name: string;
-  lastMessage: string;
+  lastMessage?: string;
   status: "online" | "idle" | "dnd" | "offline";
   avatar: string;
-  hasNew: boolean;
+  hasNew?: boolean;
 }
 
-interface UserData {
+interface User {
   username: string;
-  discriminator: string;
-  avatar?: string;
+  discriminator?: string;
   status: "online" | "idle" | "dnd" | "offline";
+  avatar?: string;
 }
 
 interface LeftSidebarPanelProps {
-  frequentFriends: Friend[];
+  frequentFriends?: Friend[];
   directMessages: DirectMessage[];
-  user: UserData;
+  user: User;
   selectedDMId?: number | null;
-  isMuted: boolean;
-  isDeafened: boolean;
+  isMuted?: boolean;
+  isDeafened?: boolean;
   onSearchClick?: () => void;
   onQuestsClick?: () => void;
   onFriendClick?: (friendId: number) => void;
@@ -49,12 +49,12 @@ interface LeftSidebarPanelProps {
 }
 
 export default function LeftSidebarPanel({
-  frequentFriends,
+  frequentFriends = [],
   directMessages,
   user,
   selectedDMId,
-  isMuted,
-  isDeafened,
+  isMuted = false,
+  isDeafened = false,
   onSearchClick,
   onQuestsClick,
   onFriendClick,
@@ -66,17 +66,22 @@ export default function LeftSidebarPanel({
   onUserClick,
 }: LeftSidebarPanelProps) {
   return (
-    <div className="w-60 bg-slate-800 flex flex-col">
+    <div className="w-[240px] bg-[#2b2d31] flex flex-col h-screen">
       {/* Search Bar */}
       <SearchBar onSearch={onSearchClick} />
 
       {/* Quests Section */}
-      <QuestsSection onClick={onQuestsClick} />
+      <QuestsSection onClick={onQuestsClick} hasNew={true} />
 
       {/* Frequent Friends */}
-      <FrequentFriends friends={frequentFriends} onFriendClick={onFriendClick} />
+      {frequentFriends.length > 0 && (
+        <FrequentFriends
+          friends={frequentFriends}
+          onFriendClick={onFriendClick}
+        />
+      )}
 
-      {/* Direct Messages */}
+      {/* Direct Messages List */}
       <DirectMessagesList
         messages={directMessages}
         selectedDMId={selectedDMId}
@@ -84,9 +89,12 @@ export default function LeftSidebarPanel({
         onAddDMClick={onAddDMClick}
       />
 
-      {/* User Panel */}
+      {/* User Panel at Bottom */}
       <UserPanel
-        user={user}
+        username={user.username}
+        discriminator={user.discriminator}
+        status={user.status}
+        avatar={user.avatar}
         isMuted={isMuted}
         isDeafened={isDeafened}
         onMuteToggle={onMuteToggle}
