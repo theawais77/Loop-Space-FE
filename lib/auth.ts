@@ -2,6 +2,8 @@ export const AUTH_TOKEN_KEY = 'access_token';
 export const USER_DATA_KEY = 'user_data';
 
 export interface UserData {
+  phone: undefined;
+  email: string;
   id: string;
   name: string;
   userEmail: string;
