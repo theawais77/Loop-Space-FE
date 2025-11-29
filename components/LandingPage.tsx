@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Image from "next/image";
 import {
   Menu,
@@ -11,17 +12,25 @@ import {
   Mic,
   Shield,
   Zap,
-  Globe,
   ArrowRight,
   Check,
+  LogOut,
 } from "lucide-react";
+import { authUtils } from "@/lib/auth";
 
-export default function LoopSpaceLanding() {
+export default function HomePage() {
+  const router = useRouter();
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeFeature, setActiveFeature] = useState(0);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [userData, setUserData] = useState<{ name: string } | null>(null);
 
   useEffect(() => {
+    // Check authentication status
+    setIsAuthenticated(authUtils.isAuthenticated());
+    setUserData(authUtils.getUserData());
+
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 20);
     };
@@ -35,6 +44,22 @@ export default function LoopSpaceLanding() {
     }, 3000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleLogout = () => {
+    authUtils.logout();
+    setIsAuthenticated(false);
+    setUserData(null);
+    router.refresh();
+  };
+
+  const handleGetStarted = () => {
+    if (isAuthenticated) {
+      // Navigate to dashboard or main app
+      router.push("/dashboard");
+    } else {
+      router.push("/auth/register");
+    }
+  };
 
   const features = [
     {
@@ -176,9 +201,35 @@ export default function LoopSpaceLanding() {
               >
                 Pricing
               </a>
-              <button className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105">
-                Get Started
-              </button>
+              {isAuthenticated ? (
+                <div className="flex items-center space-x-4">
+                  <span className="text-gray-300">
+                    Welcome, {userData?.name || "User"}
+                  </span>
+                  <button
+                    onClick={handleLogout}
+                    className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-all flex items-center space-x-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={() => router.push("/auth/login")}
+                    className="px-4 py-2 rounded-lg hover:bg-slate-800 transition-all"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={handleGetStarted}
+                    className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105"
+                  >
+                    Get Started
+                  </button>
+                </div>
+              )}
             </div>
 
             <button
@@ -212,9 +263,35 @@ export default function LoopSpaceLanding() {
               >
                 Pricing
               </a>
-              <button className="w-full px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all">
-                Get Started
-              </button>
+              {isAuthenticated ? (
+                <>
+                  <div className="py-2 text-gray-300">
+                    Welcome, {userData?.name || "User"}
+                  </div>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition-all flex items-center justify-center space-x-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Logout</span>
+                  </button>
+                </>
+              ) : (
+                <>
+                  <button
+                    onClick={() => router.push("/auth/login")}
+                    className="w-full px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 transition-all"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={handleGetStarted}
+                    className="w-full px-4 py-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all"
+                  >
+                    Get Started
+                  </button>
+                </>
+              )}
             </div>
           </div>
         )}
@@ -237,8 +314,13 @@ export default function LoopSpaceLanding() {
               designed for modern communities.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <button className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-2 shadow-2xl">
-                <span className="font-semibold">Start For Free</span>
+              <button
+                onClick={handleGetStarted}
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-2 shadow-2xl"
+              >
+                <span className="font-semibold">
+                  {isAuthenticated ? "Go to Dashboard" : "Start For Free"}
+                </span>
                 <ArrowRight className="w-5 h-5" />
               </button>
               <button className="px-8 py-4 rounded-xl border-2 border-purple-500 hover:bg-purple-500/10 transition-all">
@@ -422,6 +504,7 @@ export default function LoopSpaceLanding() {
                     ))}
                   </ul>
                   <button
+                    onClick={handleGetStarted}
                     className={`w-full px-6 py-3 rounded-xl font-semibold transition-all ${
                       plan.popular
                         ? "bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 shadow-lg"
@@ -450,7 +533,10 @@ export default function LoopSpaceLanding() {
                 Join thousands of communities already using LoopSpace to connect
                 and collaborate
               </p>
-              <button className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-2 shadow-2xl mx-auto">
+              <button
+                onClick={handleGetStarted}
+                className="px-8 py-4 rounded-xl bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 transition-all transform hover:scale-105 flex items-center space-x-2 shadow-2xl mx-auto"
+              >
                 <span className="font-semibold">Create Your Space</span>
                 <ArrowRight className="w-5 h-5" />
               </button>
